@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TRIVALTHRE</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel+Decorative:wght@700&family=Space+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    :root { --red:#CC0000; }
+    html { scroll-behavior:smooth; }
+    body { font-family:'Space Grotesk', sans-serif; overflow-x:hidden; background:#f5f4f0; color:#111; }
+    button { font-family:'Space Grotesk', sans-serif; cursor:pointer; }
+    img { display:block; }
+
+    /* PAGE SYSTEM */
+    .page { display:none; min-height:100vh; }
+    .page.active { display:block; }
+
+    /* TRANSITION */
+    .tov { position:fixed; inset:0; background:#f5f4f0; z-index:9999; pointer-events:none; opacity:0; transition:opacity 0.38s ease; }
+    .tov.on { opacity:1; }
+
+    /* =============================================
+       WATERMARK — tampil di semua halaman
+       Gunakan logo PNG transparan kamu
+       ============================================= */
+    .wm-bg {
+      position:fixed; inset:0;
+      pointer-events:none; z-index:0; overflow:hidden;
+    }
+    /*
+      CARA GANTI WATERMARK JADI LOGO KAMU:
+      Di JavaScript bawah, cari variabel:
+        WM_LOGO_SRC = ""
+      Isi dengan path logo PNG kamu, contoh:
+        WM_LOGO_SRC = "logo.png"
+      Kalau dikosongkan, otomatis pakai teks TRIVALTHRE
+    */
+    .wm-img {
+      position:absolute;
+      opacity:0.045;
+      transform:rotate(-20deg);
+      pointer-events:none;
+      user-select:none;
+    }
+    .wm-txt {
+      position:absolute;
+      font-family:'Bebas Neue', sans-serif;
+      font-size:14px; letter-spacing:5px;
+      color:rgba(0,0,0,0.05);
+      white-space:nowrap; transform:rotate(-20deg);
+      user-select:none; pointer-events:none;
+    }
+
+    #pg1 { 
+  background:#f5f4f0;
+  height:100vh;        /* ← TAMBAH */
+  overflow:hidden;     /* ← TAMBAH */
+}
+
+.splash {
+  position:relative; 
+  min-height:100vh;
+  height:100vh;        /* ← TAMBAH */
+  overflow:hidden;     /* ← TAMBAH */
+
+  display:flex; 
+  flex-direction:column;
+  align-items:center; 
+  justify-content:center; 
+  z-index:1;
+}
+
+    /* Marquee top */
+    .mq-bar { position:absolute; top:0; left:0; right:0; overflow:hidden; white-space:nowrap; border-bottom:1px solid rgba(0,0,0,0.07); padding:9px 0; background:rgba(245,244,240,0.95); z-index:10; }
+    .mq-track { display:inline-flex; animation:marquee 20s linear infinite; }
+    .mq-track span { font-size:9px; letter-spacing:4px; color:rgba(0,0,0,0.28); padding:0 28px; text-transform:uppercase; }
+    @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+    /* Hero logo */
+    .splash-logo-wrap { text-align:center; margin-bottom:40px; transition:transform 0.12s ease-out; will-change:transform; }
+    /*
+      GANTI LOGO HERO:
+      Hapus .logo-ph dan ganti dengan:
+      <img src="logo.gif" class="splash-logo-img" alt="TRIVALTHRE" />
+      Ukuran bisa diatur lewat width di CSS .splash-logo-img
+    */
+    .splash-logo-img { width:360px; height:auto; object-fit:contain; filter:drop-shadow(0 4px 20px rgba(0,0,0,0.1)); }
+    .logo-ph {
+      width:360px; height:140px; margin:0 auto;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      border:1px dashed rgba(0,0,0,0.12); border-radius:4px;
+      background:rgba(0,0,0,0.015); position:relative;
+    }
+    .logo-ph::before { content:'LOGO GIF / PNG'; position:absolute; top:10px; left:14px; font-size:7px; letter-spacing:3px; color:rgba(0,0,0,0.18); }
+    .logo-ph strong { font-family:'Cinzel Decorative', serif; font-size:36px; letter-spacing:6px; color:#111; }
+    .logo-ph span { font-size:8px; letter-spacing:2px; color:rgba(0,0,0,0.25); margin-top:8px; }
+
+    /* Enter btn */
+.enter-btn {
+  font-family:'Bebas Neue', sans-serif;
+  font-size:45px;
+  letter-spacing:9px;
+  color:#111;
+  background:none;
+  border:none;
+  padding:8px 0;
+  position:relative;
+  transition:color 0.2s;
+
+  transform: translateY(-200px); /* ← TAMBAHKAN INI */
+}
+    .enter-btn::after { content:''; position:absolute; bottom:0; left:0; right:0; height:1px; background:#111; transform:scaleX(0.3); opacity:0.3; transition:all 0.3s; }
+    .enter-btn:hover { color:var(--red); }
+    .enter-btn:hover::after { transform:scaleX(1); opacity:1; background:var(--red); }
+
+    /* Social splash */
+     .splash-socials {
+  display:flex;
+  gap:22px;
+
+  position:absolute;          /* ← ini penting */
+  bottom:90px;                /* ← atur jarak dari bawah */
+  left:50%;
+  transform:translateX(-50%); /* ← biar center */
+}
+    .sp-soc { width:34px; height:34px; display:flex; align-items:center; justify-content:center; cursor:pointer; opacity:0.3; transition:opacity 0.2s; }
+    .sp-soc:hover { opacity:1; }
+    .sp-soc svg { width:18px; height:18px; }
+    .splash-copy { position:absolute; bottom:22px; font-size:9px; letter-spacing:2px; color:rgba(0,0,0,0.22); }
+
+    /* =============================================
+       PAGE 2 — LOOKBOOK
+       ============================================= */
+    #pg2 { background:#f5f4f0; color:#111; }
+
+    .nav2 {
+      position:sticky; top:0; z-index:100;
+      background:rgba(245,244,240,0.95); backdrop-filter:blur(14px);
+      height:75px; display:flex; align-items:center;
+      justify-content:space-between; padding:0 48px;
+      border-bottom:1px solid rgba(0,0,0,0.07);
+      position: relative;
+    }
+    /*
+      GANTI LOGO NAVBAR:
+      <img src="logo.png" class="nav-logo-img" alt="TRIVALTHRE" />
+    */
+    .nav-logo-img {
+  height: 48px;
+  width: auto;
+  object-fit: contain;
+
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%) scale(3); /* center + zoom logo */
+}
+    .nav-logo-ph {
+      font-family:'Bebas Neue', sans-serif; font-size:17px;
+      letter-spacing:4px; color:#111;
+      border:1px dashed rgba(0,0,0,0.13); padding:0 10px;
+      height:28px; display:flex; align-items:center; border-radius:2px;
+    }
+    .nav-links2 { display:flex; gap:24px; }
+    .nl { font-size:10px; letter-spacing:3px; color:rgba(0,0,0,0.38); background:none; border:none; text-transform:uppercase; transition:color 0.2s; }
+    .nl:hover { color:var(--red); }
+    .back-btn { font-size:10px; letter-spacing:2px; color:rgba(0,0,0,0.45); background:none; border:1px solid rgba(0,0,0,0.13); padding:6px 14px; text-transform:uppercase; transition:all 0.2s; }
+    .back-btn:hover { border-color:#111; color:#111; }
+
+    /* Lookbook section */
+    .lb-wrap { padding:64px 48px; position:relative; z-index:1; }
+    .lb-hdr { margin-bottom:48px; }
+    .lb-eyebrow { font-size:9px; letter-spacing:4px; color:rgba(0,0,0,0.32); text-transform:uppercase; margin-bottom:10px; }
+    .lb-title { font-family:'Bebas Neue', sans-serif; font-size:56px; letter-spacing:5px; color:#111; line-height:1; }
+    .lb-redline { width:44px; height:2px; background:var(--red); margin-top:14px; }
+
+    /* 6-photo grid: 3 col x 2 row */
+    .lb-grid {
+  display:grid;
+  grid-template-columns: repeat(3, 280px);
+  justify-content:center;
+  gap:30px;
+}
+@media(max-width:1024px){
+
+  .lb-grid {
+    grid-template-columns: repeat(2, 1fr); /* 2 kolom */
+    justify-content:center;
+  }
+
+  .lb-card {
+    width:100%;
+    transform:none !important; /* matikan zigzag */
+  }
+
+}
+@media(max-width:768px){
+
+  .lb-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lb-card {
+    width:100%;
+    transform:none !important;
+    margin:0;
+  }
+
+  .lb-card img.card-img {
+    height:280px;
+  }
+
+}
+@media(max-width:1024px){
+  .pd-wrap {
+    grid-template-columns:1fr;
+  }
+}
+    .lb-card {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  background:#fff;
+  border:1px solid rgba(0,0,0,0.08);
+  width:280px;
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+  transition: all 0.4s ease;
+}
+    .lb-card:hover { transform:translateY(-6px); box-shadow:0 16px 40px rgba(0,0,0,0.1); }
+    .lb-card:hover .lb-overlay { opacity:1; }
+    .lb-card img.card-img {
+  width:100%;
+  height:320px;        /* ← KUNCI TINGGI */
+  object-fit:cover;    /* crop otomatis */
+  
+}
+    .lb-card-ph {
+      position:absolute; inset:0; display:flex; flex-direction:column;
+      align-items:center; justify-content:center; gap:10px;
+    }
+    .lb-ph-circle { width:46px; height:46px; border-radius:50%; border:1px solid rgba(0,0,0,0.11); display:flex; align-items:center; justify-content:center; }
+    .lb-ph-circle svg { width:20px; height:20px; stroke:rgba(0,0,0,0.18); fill:none; stroke-width:1.5; }
+    .lb-ph-lbl { font-size:8px; letter-spacing:3px; color:rgba(0,0,0,0.18); text-transform:uppercase; }
+    .lb-num { position:absolute; top:14px; left:14px; font-size:9px; letter-spacing:3px; color:var(--red); opacity:0.6; z-index:2; }
+    .lb-foot {
+  position:static;
+  padding:12px;
+  background:#fff;
+}
+    .lb-pname { font-family:'Bebas Neue', sans-serif; font-size:20px; letter-spacing:3px; color:#111; }
+    .lb-pdesc { font-size:10px; color:rgba(0,0,0,0.38); margin-top:4px; }
+    .lb-overlay {
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,0.15);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  opacity:0;
+  transition:opacity 0.3s ease;
+}
+    .lb-det-btn {
+      font-family:'Bebas Neue', sans-serif; font-size:13px; letter-spacing:4px;
+      background:#111; color:#fff; border:none; padding:13px 30px; transition:background 0.2s;
+    }
+    .lb-det-btn:hover { background:var(--red); }
+
+    /* About section pg2 */
+    .about-wrap { padding:80px 48px; text-align:center; border-top:1px solid rgba(0,0,0,0.06); position:relative; z-index:1; }
+    .about-title { font-family:'Bebas Neue', sans-serif; font-size:52px; letter-spacing:4px; color:#111; margin-bottom:20px; }
+    .about-text { font-size:13px; color:rgba(0,0,0,0.42); max-width:500px; margin:0 auto; line-height:2; }
+    .about-redline { width:44px; height:1px; background:var(--red); margin:0 auto 40px; }
+
+    /* Footer pg2 */
+    .ft2 { background:#111; color:#fff; padding:52px 48px 28px; border-top:2px solid var(--red); }
+    .ft2-top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:24px; margin-bottom:36px; }
+    .ft2-logo { font-family:'Cinzel Decorative', serif; font-size:16px; letter-spacing:4px; }
+    .ft2-copy { font-size:9px; color:rgba(255,255,255,0.18); letter-spacing:1px; margin-top:6px; }
+    .ft2-socs { display:flex; gap:8px; }
+    .ft2-soc { width:32px; height:32px; border:1px solid rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:9px; color:rgba(255,255,255,0.28); transition:all 0.2s; }
+    .ft2-soc:hover { border-color:var(--red); color:var(--red); }
+
+    /* =============================================
+       PAGE 3 — PRODUCT DETAIL (WHITE + WATERMARK)
+       ============================================= */
+    #pg3 { background:#f5f4f0; color:#111; }
+
+    .nav3 {
+      position:sticky; top:0; z-index:100;
+      background:rgba(245,244,240,0.95); backdrop-filter:blur(14px);
+      height:75px; display:flex; align-items:center;
+      justify-content:space-between; padding:0 48px;
+      border-bottom:1px solid rgba(0,0,0,0.07);
+      position: relative;
+    }
+    .nav3-logo-ph { font-family:'Bebas Neue', sans-serif; font-size:17px; letter-spacing:4px; color:#111; }
+    .nav3-back { font-size:10px; letter-spacing:2px; color:rgba(0,0,0,0.45); background:none; border:1px solid rgba(0,0,0,0.13); padding:6px 14px; text-transform:uppercase; transition:all 0.2s; }
+    .nav3-back:hover { border-color:#111; color:#111; }
+
+    /* Running marquee (light) */
+    .mq-bar-light { overflow:hidden; white-space:nowrap; border-bottom:1px solid rgba(0,0,0,0.06); padding:9px 0; }
+    .mq-bar-light .mq-track span { color:rgba(0,0,0,0.2); }
+
+    /* Detail layout */
+    .pd-wrap { display:grid; grid-template-columns:1fr 1fr; min-height:calc(100vh - 58px - 36px); position:relative; z-index:1; }
+
+    /* LEFT photo */
+    .pd-left {
+      position:relative; background:#eeece7;
+      display:flex; align-items:center; justify-content:center; min-height:600px;
+    }
+    .pd-main-img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+    .pd-img-ph {
+      position:relative; z-index:2;
+    }
+    .pd-img-ph-box {
+      width:300px; height:400px;
+      background:linear-gradient(145deg,#e6e3db,#dedad3);
+      border:1px solid rgba(0,0,0,0.08);
+      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px;
+    }
+    .pd-img-ph-box svg { width:44px; height:44px; stroke:rgba(0,0,0,0.15); fill:none; stroke-width:1.2; }
+    .pd-img-ph-box span { font-size:8px; letter-spacing:3px; color:rgba(0,0,0,0.2); text-transform:uppercase; }
+    /* red accent overlay */
+    .pd-left::after { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 70% 70% at 60% 50%, rgba(204,0,0,0.05) 0%, transparent 70%); pointer-events:none; }
+
+    /* Thumbnails */
+    .pd-thumbs { position:absolute; bottom:20px; left:20px; display:flex; gap:8px; z-index:3; }
+    .pd-thumb { width:52px; height:52px; background:#e8e6e0; border:1px solid rgba(0,0,0,0.1); cursor:pointer; transition:border-color 0.2s; display:flex; align-items:center; justify-content:center; font-size:7px; color:rgba(0,0,0,0.2); overflow:hidden; }
+    .pd-thumb img { width:100%; height:100%; object-fit:cover; }
+    .pd-thumb.active { border-color:var(--red); border-width:2px; }
+
+    /* RIGHT info */
+    .pd-right { padding:52px 52px; display:flex; flex-direction:column; justify-content:center; overflow-y:auto; position:relative; z-index:1; }
+    .pd-cat { font-size:9px; letter-spacing:4px; color:var(--red); text-transform:uppercase; margin-bottom:14px; opacity:0.8; }
+    .pd-name { font-family:'Bebas Neue', sans-serif; font-size:52px; letter-spacing:3px; color:#111; line-height:1.05; margin-bottom:16px; }
+    .pd-price { font-family:'Bebas Neue', sans-serif; font-size:32px; letter-spacing:2px; color:var(--red); margin-bottom:6px; }
+    .pd-price-note { font-size:10px; letter-spacing:1px; color:rgba(0,0,0,0.3); margin-bottom:28px; }
+    .pd-div { width:100%; height:1px; background:rgba(0,0,0,0.07); margin-bottom:26px; }
+    .pd-lbl { font-size:9px; letter-spacing:3px; color:rgba(0,0,0,0.35); text-transform:uppercase; margin-bottom:12px; }
+
+    /* Sizes */
+    .pd-sizes { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:28px; }
+    .sz-btn { min-width:44px; height:36px; padding:0 12px; border:1px solid rgba(0,0,0,0.15); background:transparent; color:rgba(0,0,0,0.55); font-size:11px; font-family:'Space Grotesk', sans-serif; transition:all 0.2s; }
+    .sz-btn:hover { border-color:#111; color:#111; }
+    .sz-btn.active { border-color:var(--red); background:rgba(204,0,0,0.06); color:#111; border-width:2px; }
+
+    /* Qty */
+    .pd-qty-row { display:flex; align-items:center; gap:12px; margin-bottom:28px; }
+    .qty-box { display:flex; align-items:center; border:1px solid rgba(0,0,0,0.15); }
+    .qty-btn { width:36px; height:36px; background:none; border:none; color:rgba(0,0,0,0.4); font-size:18px; transition:color 0.2s; }
+    .qty-btn:hover { color:#111; }
+    .qty-num { width:40px; text-align:center; font-size:14px; color:#111; border:none; background:transparent; outline:none; font-family:'Space Grotesk', sans-serif; }
+
+    /* CTA */
+    .pd-cta { display:flex; flex-direction:column; gap:10px; margin-bottom:28px; }
+    .cta-wa { padding:15px; background:#111; color:#fff; border:none; font-family:'Bebas Neue', sans-serif; font-size:16px; letter-spacing:4px; text-transform:uppercase; transition:background 0.2s; text-align:center; }
+    .cta-wa:hover { background:var(--red); }
+    .cta-pn { display:flex; gap:10px; }
+    .cta-p, .cta-n { flex:1; padding:12px; background:transparent; color:rgba(0,0,0,0.4); border:1px solid rgba(0,0,0,0.13); font-size:11px; letter-spacing:2px; text-transform:uppercase; transition:all 0.2s; }
+    .cta-p:hover, .cta-n:hover { border-color:#111; color:#111; }
+
+    /* Desc */
+    .pd-desc-lbl { font-size:9px; letter-spacing:3px; color:rgba(0,0,0,0.3); text-transform:uppercase; margin-bottom:10px; }
+    .pd-desc-txt { font-size:12px; color:rgba(0,0,0,0.5); line-height:1.9; }
+
+    /* SCROLL REVEAL */
+    .rv { opacity:0; transform:translateY(22px); transition:opacity 0.6s ease, transform 0.6s ease; }
+    .rv.vis { opacity:1; transform:translateY(0); }
+
+    .lb-grid {
+  display:grid;
+  grid-template-columns:repeat(3, 280px); /* ← FIX ukuran */
+  justify-content:center;                /* ← biar ke tengah */
+  gap:20px;
+}
+.lb-card:nth-child(3n+1) {
+  margin-left: -70px;  /* kiri */
+}
+
+.lb-card:nth-child(3n+2) {
+  margin-left: 0;      /* tengah */
+}
+
+.lb-card:nth-child(3n+3) {
+  margin-left: 70px;   /* kanan */
+}
+    @media(max-width:560px){
+      .lb-grid { grid-template-columns:1fr; }
+      .lb-title { font-size:40px; }
+      .nav-links2 { display:none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="tov" id="tov"></div>
+<div class="wm-bg" id="wmBg"></div>
+
+<!-- ================================================================
+     PAGE 1 — SPLASH
+================================================================ -->
+<div class="page active" id="pg1">
+  <div class="splash">
+    <div class="mq-bar"><div class="mq-track" id="mq1"></div></div>
+
+    <div class="splash-logo-wrap" id="splashLogo">
+      <!--
+        GANTI LOGO HERO:
+        Hapus div.logo-ph, ganti dengan:
+        <img src="logo.gif" class="splash-logo-img" alt="TRIVALTHRE" />
+        Untuk ubah ukuran edit .splash-logo-img { width: 360px; } di CSS atas
+      -->
+      <img src="logo gif.gif" alt="TRIVALTHRE" />
+    </div>
+
+    <button class="enter-btn" onclick="goTo(2)">ENTER</button>
+
+    <div class="splash-socials">
+      <div class="sp-soc" id="sp-ig">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1" fill="#111" stroke="none"/></svg>
+      </div>
+      <div class="sp-soc" id="sp-tt">
+        <svg viewBox="0 0 24 24" fill="#111"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.32 6.32 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.74a4.85 4.85 0 01-1.01-.05z"/></svg>
+      </div>
+      <div class="sp-soc" id="sp-wa">
+        <svg viewBox="0 0 24 24" fill="#111"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+      </div>
+    </div>
+
+    <div class="splash-copy" id="splCopy"></div>
+  </div>
+</div>
+
+<!-- ================================================================
+     PAGE 2 — LOOKBOOK
+================================================================ -->
+<div class="page" id="pg2">
+  <nav class="nav2">
+    <button class="back-btn" onclick="goTo(1)">&#8592; Home</button>
+    <!--
+      GANTI LOGO NAVBAR:
+      <img src="logo.png" class="nav-logo-img" alt="TRIVALTHRE" />
+    -->
+    <img src="logo TVT.png" class="nav-logo-img" alt="TRIVALTHRE" />
+    <div class="nav-links2">
+      <button class="nl" onclick="sc('#lb2')">Lookbook</button>
+      <button class="nl" onclick="sc('#about2')">About</button>
+      <button class="nl" id="waNav">Contact</button>
+    </div>
+  </nav>
+
+  <section class="lb-wrap" id="lb2">
+    <div class="lb-hdr">
+      <div class="lb-eyebrow rv">TRIVALTHRE — COLLECTION</div>
+      <div class="lb-title rv">The<br>Lookbook</div>
+      <div class="lb-redline rv"></div>
+    </div>
+    <div class="lb-grid" id="lbGrid"></div>
+  </section>
+
+  <section class="about-wrap" id="about2">
+    <div class="about-redline rv"></div>
+    <div class="about-title rv" id="aTitle"></div>
+    <p class="about-text rv" id="aText"></p>
+  </section>
+
+  <footer class="ft2">
+    <div class="ft2-top">
+      <div>
+        <div class="ft2-logo" id="ft2Logo"></div>
+        <div class="ft2-copy" id="ft2Copy"></div>
+      </div>
+      <div class="ft2-socs">
+        <div class="ft2-soc" id="ft2-ig">IG</div>
+        <div class="ft2-soc" id="ft2-tt">TT</div>
+        <div class="ft2-soc" id="ft2-wa">WA</div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ================================================================
+     PAGE 3 — PRODUCT DETAIL (WHITE + WATERMARK)
+================================================================ -->
+<div class="page" id="pg3">
+  <nav class="nav3">
+    <button class="nav3-back" onclick="goTo(2)">&#8592; Lookbook</button>
+    <!--
+      GANTI LOGO NAVBAR:
+      <img src="logo.png" class="nav-logo-img" alt="TRIVALTHRE" />
+    -->
+    <img src="logo TVT.png" class="nav-logo-img" alt="TRIVALTHRE" />
+    <div style="width:100px;"></div>
+  </nav>
+
+  <div class="mq-bar-light"><div class="mq-track" id="mq2"></div></div>
+
+  <div class="pd-wrap">
+    <div class="pd-left">
+      <div id="pdImgArea" class="pd-img-ph">
+        <div class="pd-img-ph-box">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Product Photo</span>
+        </div>
+      </div>
+      <div class="pd-thumbs" id="pdThumbs"></div>
+    </div>
+
+    <div class="pd-right">
+      <div class="pd-cat" id="pdCat">TRIVALTHRE</div>
+      <div class="pd-name" id="pdName">—</div>
+      <div class="pd-price" id="pdPrice">—</div>
+      <div class="pd-price-note" id="pdPriceNote"></div>
+      <div class="pd-div"></div>
+      <div class="pd-lbl">Pilih Ukuran</div>
+      <div class="pd-sizes" id="pdSizes"></div>
+      <div class="pd-lbl">Jumlah</div>
+      <div class="pd-qty-row">
+        <div class="qty-box">
+          <button class="qty-btn" onclick="changeQty(-1)">−</button>
+          <input class="qty-num" id="qtyNum" type="number" value="1" min="1" max="99" readonly/>
+          <button class="qty-btn" onclick="changeQty(1)">+</button>
+        </div>
+      </div>
+      <div class="pd-div"></div>
+      <div class="pd-cta">
+        <button class="cta-wa" id="ctaWa">ORDER VIA WHATSAPP</button>
+        <div class="cta-pn">
+          <button class="cta-p" onclick="prevProd()">&#8592; PREVIOUS</button>
+          <button class="cta-n" onclick="nextProd()">NEXT &#8594;</button>
+        </div>
+      </div>
+      <div class="pd-div"></div>
+      <div class="pd-desc-lbl">Deskripsi Produk</div>
+      <div class="pd-desc-txt" id="pdDesc">—</div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     SCRIPT — EDIT DATA BRAND DI SINI
+================================================================ -->
+<script>
+/* ================================================================
+   ╔═══════════════════════════════════════╗
+   ║         KONFIGURASI BRAND             ║
+   ║   EDIT SEMUA DATA DI BAGIAN INI SAJA  ║
+   ╚═══════════════════════════════════════╝
+================================================================ */
+
+const CONFIG = {
+
+  /* ---- INFO BRAND ---- */
+  brand: {
+    nama:      "TRIVALTHRE",
+    tagline:   "Streetwear Culture",
+    tahun:     "2025",
+    deskripsi: "TRIVALTHRE lahir dari budaya jalanan Indonesia — brand yang memadukan estetika streetwear global dengan identitas lokal yang bold dan autentik. Setiap piece adalah pernyataan, bukan sekadar pakaian.",
+    aboutJudul:"BORN FROM THE STREETS",
+    hargaNote: "Harga sudah termasuk ongkir area Jawa",
+  },
+
+  /* ---- WATERMARK LOGO ----
+     Isi dengan path file PNG logo kamu untuk watermark background.
+     Contoh: "logo.png"
+     Kosongkan "" untuk pakai teks TRIVALTHRE sebagai watermark.
+     PENTING: Gunakan file PNG dengan background transparan!
+     Ukuran watermark bisa diatur di: WM_SIZE (pixel)
+  ---- */
+  watermark: {
+    logo:    "logo TVT.png",        // ← ISI DENGAN: "logo.png"
+    ukuran:  90,        // ukuran watermark logo dalam pixel
+    opacity: 0.2,      // tingkat transparansi (0.01 = sangat samar, 0.1 = lebih terlihat)
+  },
+
+  /* ---- SOSIAL MEDIA ---- */
+  sosial: {
+    instagram: "https://instagram.com/trivalthre",   // ← ganti
+    tiktok:    "https://tiktok.com/@trivalthre",     // ← ganti
+    whatsapp:  "https://wa.me/6281234567890",        // ← ganti nomor WA
+    waMessage: "Halo TRIVALTHRE, saya mau order:",
+  },
+
+  /* ================================================================
+     PRODUK — EDIT DI SINI
+     
+     foto:        foto untuk LOOKBOOK GRID (portrait, rasio 2:3)
+                  contoh: "foto/model-01.jpg"
+                  kosongkan "" jika belum ada foto
+     
+     fotoProduk:  array foto untuk HALAMAN DETAIL
+                  bisa 1 sampai 4 foto
+                  contoh: ["foto/detail-01a.jpg", "foto/detail-01b.jpg"]
+     
+     ukuran:      array ukuran tersedia
+     
+     CATATAN: Ada 6 produk untuk 6 foto model di lookbook.
+              Tambah atau kurangi sesuai kebutuhan.
+  ================================================================ */
+  produk: [
+    {
+      nama:       "DROP 2024",
+      kategori:   "T-SHIRT",
+      harga:      "-",
+      deskripsi:  "Premium 400gsm cotton. Drop shoulder cut. Tersedia dalam 5 warna. Boxy fit yang cocok untuk semua body type. Bahan tebal dan nyaman dipakai sehari-hari.",
+      foto:       "foto/model 1.jpg",                    // ← foto model: "foto/model-01.jpg"
+      fotoProduk: ["", "", ""],          // ← foto detail: ["foto/pd-01a.jpg","foto/pd-01b.jpg"]
+      ukuran:     ["XS","S","M","L","XL","XXL"],
+    },
+    {
+      nama:       "DROP 2024",
+      kategori:   "T-SHIRT",
+      harga:      "-",
+      deskripsi:  "Screen printed. Heavyweight 220gsm. Limited release. Artwork eksklusif TRIVALTHRE. Sablon DTG berkualitas tinggi, tidak mudah retak dan luntur.",
+      foto:       "foto/model 2.jpg",
+      fotoProduk: ["", ""],
+      ukuran:     ["S","M","L","XL"],
+    },
+    {
+      nama:       "DROP 2024",
+      kategori:   "T-SHIR&JERSEY",
+      harga:      "-",
+      deskripsi:  "6-pocket utility. Relaxed fit. Material katun ripstop premium. Cocok untuk semua musim. Tersedia dalam 3 warna: Black, Olive, dan Sand.",
+      foto:       "foto/model 3.jpg",
+      fotoProduk: ["", ""],
+      ukuran:     ["S","M","L","XL","XXL"],
+    },
+    {
+      nama:       "DROP 2024",
+      kategori:   "T-SHIRT&JERSEY",
+      harga:      "-",
+      deskripsi:  "Embroidered logo. Brushed fleece interior. Premium feel. Cocok dipadupadankan dengan cargo atau jeans. Tersedia dalam warna Black dan Cream.",
+      foto:       "foto/model 4.jpg",
+      fotoProduk: [""],
+      ukuran:     ["S","M","L","XL"],
+    },
+    {
+      nama:       "DROP 2026",
+      kategori:   "LONGSLEVE",
+      harga:      "-",
+      deskripsi:  "Shorts versi cargo dengan 4 kantong samping. Material ripstop ringan. Cocok untuk aktivitas harian maupun casual hangout.",
+      foto:       "foto/model 5.jpg",
+      fotoProduk: [""],
+      ukuran:     ["S","M","L","XL"],
+    },
+    {
+      nama:       "DROP 2026",
+      kategori:   "LONGSLEVE",
+      harga:      "-",
+      deskripsi:  "Varsity cut eksklusif. Bahan woven premium. Bordir logo TRIVALTHRE di dada. Limited piece, tidak diproduksi ulang.",
+      foto:       "foto/model 6.jpg",
+      fotoProduk: ["", ""],
+      ukuran:     ["S","M","L","XL"],
+    },
+    /* TAMBAH PRODUK BARU:
+    {
+      nama:       "Nama Produk",
+      kategori:   "KATEGORI",
+      harga:      "Rp 000.000",
+      deskripsi:  "Deskripsi produk...",
+      foto:       "foto/model-07.jpg",
+      fotoProduk: ["foto/pd-07a.jpg"],
+      ukuran:     ["S","M","L","XL"],
+    },
+    */
+  ],
+};
+
+/* ================================================================
+   JANGAN EDIT KODE DI BAWAH INI
+================================================================ */
+
+let curProd = 0;
+let curSize = '';
+const tov = document.getElementById('tov');
+
+/* -- BUILD WATERMARK -- */
+(function buildWM(){
+  const wm  = document.getElementById('wmBg');
+  const cfg = CONFIG.watermark;
+  const useLogo = cfg.logo && cfg.logo.trim() !== '';
+  const sz  = cfg.ukuran || 80;
+  const op  = cfg.opacity || 0.05;
+  const cols = Math.ceil(window.innerWidth  / (sz * 4)) + 3;
+  const rows = Math.ceil(window.innerHeight / (sz * 2.5)) + 6;
+
+  for(let r=0; r<rows; r++){
+    for(let c=0; c<cols; c++){
+      const el = document.createElement(useLogo ? 'img' : 'div');
+      if(useLogo){
+        el.className = 'wm-img';
+        el.src = cfg.logo;
+        el.width = sz;
+        el.style.opacity = op;
+      } else {
+        el.className = 'wm-txt';
+        el.textContent = CONFIG.brand.nama;
+        el.style.color = `rgba(0,0,0,${op})`;
+      }
+      el.style.top  = (r * sz * 2.2 + (c%2)*sz) + 'px';
+      el.style.left = (c * sz * 3.5 + (r%2)*30 - 20) + 'px';
+      wm.appendChild(el);
+    }
+  }
+})();
+
+/* -- MARQUEE -- */
+function buildMQ(id){
+  const el = document.getElementById(id);
+  if(!el) return;
+  let s = '';
+  for(let i=0;i<20;i++) s += `<span>${CONFIG.brand.nama} &nbsp;·&nbsp; STREETWEAR CULTURE &nbsp;·&nbsp;</span>`;
+  el.innerHTML = s;
+}
+buildMQ('mq1'); buildMQ('mq2');
+
+/* -- STATIC TEXT -- */
+document.getElementById('splCopy').textContent  = `© ${CONFIG.brand.tahun} ${CONFIG.brand.nama}`;
+document.getElementById('aTitle').textContent   = CONFIG.brand.aboutJudul;
+document.getElementById('aText').textContent    = CONFIG.brand.deskripsi;
+document.getElementById('ft2Logo').textContent  = CONFIG.brand.nama;
+document.getElementById('ft2Copy').textContent  = `© ${CONFIG.brand.tahun} ${CONFIG.brand.nama}. All rights reserved.`;
+document.getElementById('pdPriceNote').textContent = CONFIG.brand.hargaNote;
+
+/* -- SOCIAL LINKS -- */
+const OL = url => window.open(url,'_blank');
+document.getElementById('sp-ig').onclick   = ()=>OL(CONFIG.sosial.instagram);
+document.getElementById('sp-tt').onclick   = ()=>OL(CONFIG.sosial.tiktok);
+document.getElementById('sp-wa').onclick   = ()=>OL(CONFIG.sosial.whatsapp);
+document.getElementById('waNav').onclick   = ()=>OL(CONFIG.sosial.whatsapp);
+document.getElementById('ft2-ig').onclick  = ()=>OL(CONFIG.sosial.instagram);
+document.getElementById('ft2-tt').onclick  = ()=>OL(CONFIG.sosial.tiktok);
+document.getElementById('ft2-wa').onclick  = ()=>OL(CONFIG.sosial.whatsapp);
+
+/* -- BUILD LOOKBOOK GRID -- */
+const lbGrid = document.getElementById('lbGrid');
+CONFIG.produk.forEach((p, i) => {
+  const delay = (i * 0.08).toFixed(2);
+  const num   = String(i+1).padStart(2,'0');
+  const imgHTML = p.foto
+    ? `<img src="${p.foto}" class="card-img" />`
+    : `<div class="lb-card-ph">
+         <div class="lb-ph-circle"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M6 20c0-4 2.7-7 6-7s6 3 6 7"/></svg></div>
+         <div class="lb-ph-lbl">Foto Model ${num}</div>
+       </div>`;
+  lbGrid.innerHTML += `
+    <div class="lb-card rv" style="transition-delay:${delay}s" onclick="openDetail(${i})">
+      ${imgHTML}
+      <div class="lb-num">${num}</div>
+      <div class="lb-foot">
+        <div class="lb-pname">${p.nama}</div>
+        <div class="lb-pdesc">${p.kategori} &nbsp;·&nbsp; ${p.harga}</div>
+      </div>
+      <div class="lb-overlay"><button class="lb-det-btn">Lihat Detail</button></div>
+    </div>`;
+});
+
+/* -- OPEN DETAIL -- */
+function openDetail(idx){
+  curProd = idx; curSize = '';
+  document.getElementById('qtyNum').value = 1;
+  renderDetail();
+  goTo(3);
+}
+
+function renderDetail(){
+  const p = CONFIG.produk[curProd];
+  document.getElementById('pdCat').textContent  = `TRIVALTHRE · ${p.kategori}`;
+  document.getElementById('pdName').textContent = p.nama;
+  document.getElementById('pdPrice').textContent= p.harga;
+  document.getElementById('pdDesc').textContent = p.deskripsi;
+
+  /* Image */
+  const area = document.getElementById('pdImgArea');
+  const mainF = p.fotoProduk && p.fotoProduk[0];
+  area.innerHTML = mainF
+    ? `<img src="${mainF}" class="pd-main-img" />`
+    : `<div class="pd-img-ph-box">
+         <svg viewBox="0 0 24 24" style="width:44px;height:44px;stroke:rgba(0,0,0,0.15);fill:none;stroke-width:1.2;"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+         <span style="font-size:8px;letter-spacing:3px;color:rgba(0,0,0,0.2);text-transform:uppercase;">Product Photo</span>
+       </div>`;
+
+  /* Thumbnails */
+  const thumbs = document.getElementById('pdThumbs');
+  thumbs.innerHTML = '';
+  if(p.fotoProduk && p.fotoProduk.filter(f=>f).length > 1){
+    p.fotoProduk.forEach((f,ti)=>{
+      const tb = document.createElement('div');
+      tb.className = 'pd-thumb' + (ti===0?' active':'');
+      if(f) tb.innerHTML = `<img src="${f}" />`;
+      else  tb.textContent = `0${ti+1}`;
+      tb.onclick = ()=>{
+        document.querySelectorAll('.pd-thumb').forEach(t=>t.classList.remove('active'));
+        tb.classList.add('active');
+        if(f) area.innerHTML = `<img src="${f}" class="pd-main-img" />`;
+      };
+      thumbs.appendChild(tb);
+    });
+  }
+
+  /* Sizes */
+  const szWrap = document.getElementById('pdSizes');
+  szWrap.innerHTML = '';
+  p.ukuran.forEach(sz=>{
+    const b = document.createElement('button');
+    b.className = 'sz-btn';
+    b.textContent = sz;
+    b.onclick = ()=>{
+      document.querySelectorAll('.sz-btn').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      curSize = sz;
+      updateWA();
+    };
+    szWrap.appendChild(b);
+  });
+
+  updateWA();
+}
+
+function updateWA(){
+  const p   = CONFIG.produk[curProd];
+  const sz  = curSize || '(belum pilih ukuran)';
+  const qty = document.getElementById('qtyNum').value || 1;
+  const msg = `${CONFIG.sosial.waMessage}\n*${p.nama}*\nUkuran: ${sz}\nJumlah: ${qty}\nHarga: ${p.harga}`;
+  document.getElementById('ctaWa').onclick = ()=>OL(`${CONFIG.sosial.whatsapp}?text=${encodeURIComponent(msg)}`);
+}
+
+function changeQty(d){
+  const inp = document.getElementById('qtyNum');
+  let v = parseInt(inp.value) + d;
+  if(v<1) v=1; if(v>99) v=99;
+  inp.value = v;
+  updateWA();
+}
+
+function prevProd(){ curProd=(curProd-1+CONFIG.produk.length)%CONFIG.produk.length; curSize=''; document.getElementById('qtyNum').value=1; renderDetail(); window.scrollTo(0,0); }
+function nextProd(){ curProd=(curProd+1)%CONFIG.produk.length; curSize=''; document.getElementById('qtyNum').value=1; renderDetail(); window.scrollTo(0,0); }
+
+/* -- PAGE TRANSITION -- */
+function goTo(n){
+  tov.classList.add('on');
+  setTimeout(()=>{
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('pg'+n).classList.add('active');
+    window.scrollTo(0,0);
+    tov.classList.remove('on');
+    if(n===2) setTimeout(initReveal,100);
+  },380);
+}
+
+/* -- SCROLL REVEAL -- */
+function initReveal(){
+  const items = document.querySelectorAll('#pg2 .rv');
+  const obs = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('vis'); });
+  },{threshold:0.08});
+  items.forEach(el=>{ el.classList.remove('vis'); obs.observe(el); });
+}
+
+/* -- NAV SMOOTH SCROLL -- */
+function sc(sel){ const el=document.querySelector(sel); if(el) el.scrollIntoView({behavior:'smooth'}); }
+</script>
+</body>
+</html>
